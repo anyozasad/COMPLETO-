@@ -119,7 +119,7 @@ footer{text-align:center;padding:25px;border-top:1px solid var(--line)}
 <div class="auth-highlight"><strong>Bienvenido a Mallqui Gym</strong><p>Un entrenamiento más organizado empieza aquí.</p></div>
 </aside>
 <div class="auth-form-area">
-<h2>Crear cuenta</h2><p class="small">Completa los datos para acceder a tu espacio personal.</p>
+<h2>Crear cuenta de socio</h2><p class="small">Completa los datos para acceder a tu espacio personal.</p>
 <form class="form" action="<?= $esc($base) ?>/portal/guardarRegistro" method="post">
 <input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_portal']) ?>">
 <label for="nombre">Nombre completo</label><input id="nombre" name="nombre" maxlength="100" required>
