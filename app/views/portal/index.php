@@ -111,7 +111,15 @@ footer{text-align:center;padding:25px;border-top:1px solid var(--line)}
 <div class="alert ok" role="status"><?= $esc($exitos[(string)$_GET['success']] ?? 'Operación correcta.') ?></div>
 <?php endif; ?>
 <?php if($vista==='registrar'): ?>
-<h1 style="text-align:center">Crear cuenta de socio</h1>
+<div class="auth-shell">
+<aside class="auth-aside">
+<div><span class="kicker">FORMA PARTE DEL CAMBIO</span>
+<h1>Comienza tu mejor versión.</h1>
+<p>Tu rutina, tus sesiones y tus metas en un solo espacio.</p></div>
+<div class="auth-highlight"><strong>Bienvenido a Mallqui Gym</strong><p>Un entrenamiento más organizado empieza aquí.</p></div>
+</aside>
+<div class="auth-form-area">
+<h2>Crear cuenta</h2><p class="small">Completa los datos para acceder a tu espacio personal.</p>
 <form class="form" action="<?= $esc($base) ?>/portal/guardarRegistro" method="post">
 <input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_portal']) ?>">
 <label for="nombre">Nombre completo</label><input id="nombre" name="nombre" maxlength="100" required>
@@ -122,14 +130,24 @@ footer{text-align:center;padding:25px;border-top:1px solid var(--line)}
 <p class="small">Tu perfil queda pendiente de validación administrativa. Si tu DNI ya existe, consulta al administrador para vincular tu cuenta de forma segura.</p>
 <div class="actions"><button class="btn" type="submit">Crear cuenta</button><a href="<?= $esc($base) ?>/portal/login">Ya tengo cuenta</a></div>
 </form>
+</div></div>
 <?php elseif($vista==='login'): ?>
-<h1 style="text-align:center">Iniciar sesión</h1>
+<div class="auth-shell">
+<aside class="auth-aside">
+<div><span class="kicker">BIENVENIDO DE NUEVO</span>
+<h1>Más cerca de tus metas, cada día.</h1>
+<p>Retoma tu entrenamiento y consulta tu progreso desde un lugar.</p></div>
+<div class="auth-highlight"><strong>Mallqui Gym</strong><p>Regresa a tu rutina. Tu mejor versión continúa.</p></div>
+</aside>
+<div class="auth-form-area">
+<h2>Iniciar sesión</h2><p class="small">Ingresa con tus credenciales para continuar.</p>
 <form class="form" action="<?= $esc($base) ?>/portal/autenticar" method="post">
 <input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_portal']) ?>">
 <label for="correo">Correo</label><input id="correo" name="email" type="email" autocomplete="username" required>
 <label for="clave">Contraseña</label><input id="clave" name="password" type="password" autocomplete="current-password" required>
 <div class="actions"><button type="submit" class="btn">Ingresar</button><a href="<?= $esc($base) ?>/portal/registrar">Crear cuenta</a></div>
 </form>
+</div></div>
 <?php else: ?>
 <div class="hero">
   <div class="hero-copy">
