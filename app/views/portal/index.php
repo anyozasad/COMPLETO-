@@ -17,6 +17,14 @@ $exitos = [
  'registrado'=>'La cuenta se creó. Entra con tus credenciales.'
 ];
 unset($_SESSION['portal_error_registro']);
+$nombreCorto = explode(' ', trim((string)($_SESSION['portal_nombre'] ?? 'Socio')))[0] ?: 'Socio';
+$reservasActivas = array_values(array_filter($misReservas ?? [], static fn($r) =>
+    in_array((string)($r['estado'] ?? ''), ['pendiente','confirmada'], true)
+    && (string)($r['fecha'] ?? '') >= date('Y-m-d')));
+usort($reservasActivas, static fn($a,$b) =>
+    strcmp((string)$a['fecha'].' '.(string)$a['hora'], (string)$b['fecha'].' '.(string)$b['hora']));
+$proximaReserva = $reservasActivas[0] ?? null;
+$tieneRutina = !empty($rutina) || !empty($programa);
 ?>
 <!doctype html>
 <html lang="es">
@@ -72,12 +80,13 @@ th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);white-spa
 footer{text-align:center;padding:25px;border-top:1px solid var(--line)}
 @media(max-width:600px){.nav{padding:12px 0}.links{gap:8px}.hero{padding:26px 20px}main{padding-top:20px}form.form{padding:20px}}
 </style>
+<link rel="stylesheet" href="<?= $esc($base) ?>/css/portal-premium.css?v=20261201">
 </head>
-<body>
+<body class="portal-site">
 <header class="top"><div class="wrap nav">
 <a class="logo" href="<?= $esc($base) ?>/portal/index">
 <img src="<?= $esc($base) ?>/img/logo_empresa.png" alt="Mallqui Gym">
-<span>Mallqui Gym</span>
+<span><strong>Mallqui Gym</strong><small>FITNESS CLUB</small></span>
 </a>
 <nav class="links" aria-label="Menú principal">
 <a href="<?= $esc($base) ?>/portal/index#planes">Planes y rutinas</a>
@@ -87,7 +96,7 @@ footer{text-align:center;padding:25px;border-top:1px solid var(--line)}
 <a href="<?= $esc($base) ?>/portal/login">Ingresar</a>
 <a class="btn" href="<?= $esc($base) ?>/portal/registrar">Registrarse</a>
 <?php else: ?>
-<span class="small"><?= $esc($_SESSION['portal_nombre'] ?? 'Socio') ?></span>
+<span class="member-name"><?= $esc($nombreCorto) ?></span>
 <form action="<?= $esc($base) ?>/portal/salir" method="post">
 <input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_portal']) ?>">
 <button type="submit" class="btn alt">Salir</button></form>
@@ -123,18 +132,33 @@ footer{text-align:center;padding:25px;border-top:1px solid var(--line)}
 </form>
 <?php else: ?>
 <div class="hero">
-<h1>Entrena con propósito, avanza cada día.</h1>
-<p class="lead">Consulta tus entrenamientos, descubre los productos del gimnasio y reserva una sesión. Todos los registros se consultan en el mismo sistema que administra el gimnasio.</p>
-<div class="actions">
-<a class="btn" href="#reservas">Reservar sesión</a>
-<a class="btn alt" href="#productos">Ver productos</a>
+  <div class="hero-copy">
+    <span class="kicker"><?= $logueado ? 'TU ESPACIO DE ENTRENAMIENTO' : 'BIENVENIDO A MALLQUI GYM' ?></span>
+    <h1><?php if($logueado): ?>¡Hola, <?= $esc($nombreCorto) ?>! Tu siguiente logro empieza aquí.<?php else: ?>Entrena con propósito. Vive tu mejor versión.<?php endif; ?></h1>
+    <p class="lead"><?php if($logueado): ?>Consulta tu rutina, gestiona tus reservas y descubre los productos disponibles en un espacio creado para ti.<?php else: ?>Conoce a tu entrenador, descubre nuestros productos y comienza tu camino fitness.<?php endif; ?></p>
+    <div class="actions"><a class="btn" href="#reservas"><?= $logueado ? 'Agendar entrenamiento' : 'Conocer reservas' ?> ↗</a><a class="btn alt" href="#planes">Ver mi entrenamiento</a></div>
+  </div>
+  <div class="hero-aside" aria-hidden="true">
+    <div class="hero-emblem"><div class="emblem-ring">MG</div></div>
+    <div class="hero-summary">
+      <?php if($logueado && $proximaReserva): ?><strong><?= $esc(date('d/m',strtotime((string)$proximaReserva['fecha']))) ?> · <?= $esc(substr((string)$proximaReserva['hora'],0,5)) ?></strong><span>Tu siguiente reserva · <?= $esc($proximaReserva['estado']) ?></span>
+      <?php elseif($logueado): ?><strong>Tu próxima meta</strong><span>Reserva una sesión y sigue avanzando.</span>
+      <?php else: ?><strong>Entrena a tu ritmo</strong><span>Un lugar para empezar y seguir creciendo.</span><?php endif; ?>
+    </div>
+  </div>
 </div>
+<?php if($logueado): ?>
+<div class="metric-grid" aria-label="Resumen real de tu cuenta">
+  <div class="metric"><div class="metric-icon" aria-hidden="true">✓</div><div><strong><?= count($reservasActivas) ?></strong><span>Próximas reservas activas</span></div></div>
+  <div class="metric"><div class="metric-icon" aria-hidden="true">◎</div><div><strong><?= $tieneRutina ? 'Asignada' : 'Pendiente' ?></strong><span>Estado de tu rutina</span></div></div>
+  <div class="metric"><div class="metric-icon" aria-hidden="true">★</div><div><strong><?= $esc(ucfirst((string)($cliente['estado'] ?? 'pendiente'))) ?></strong><span>Estado de tu cuenta</span></div></div>
 </div>
+<?php endif; ?>
 
 <section id="planes">
-<h2>Entrenamiento y entrenador</h2>
-<div class="grid">
-<div class="panel">
+<div class="section-heading"><div><span class="kicker">TU CAMINO FITNESS</span><h2>Entrenamiento personalizado</h2><p>Tu entrenador y tu rutina actual, con datos del gimnasio.</p></div><a class="section-link" href="#reservas">Programar sesión ↗</a></div>
+<div class="feature-grid">
+<div class="panel trainer-card"><p class="panel-eyebrow">ACOMPAÑAMIENTO PROFESIONAL</p>
 <h3>Tu entrenador</h3>
 <?php if($entrenador): ?>
 <?php $fotoEntrenador=(string)($entrenador['foto']??'');
@@ -143,28 +167,27 @@ $fotoValida=$fotoEntrenador!=='' && basename($fotoEntrenador)===$fotoEntrenador 
 <?php if($fotoValida): ?>
 <img src="<?= $esc($base.'/img/entrenadores/'.rawurlencode($fotoEntrenador)) ?>"
      alt="Fotografía del entrenador principal" loading="lazy"
-     style="width:100%;max-height:270px;object-fit:contain;border-radius:12px">
-<?php endif; ?>
-<p><?= $esc($entrenador['nombre']) ?></p>
+     class="trainer-photo">
+<?php else: ?><div class="trainer-fallback" role="img" aria-label="Mallqui Gym">MG</div><?php endif; ?>
+<h3><?= $esc($entrenador['nombre']) ?></h3><div class="trainer-row"><span class="online-dot" aria-hidden="true"></span><span class="small">Entrenador principal</span></div>
 <?php else: ?><p class="meta">El gimnasio todavía no ha registrado un entrenador activo.</p><?php endif; ?>
-<p class="small">La información se consulta desde la administración; no se muestran entrenadores inventados.</p>
+<p class="small">Coordina tus objetivos y tu próximo entrenamiento en tus sesiones.</p>
 </div>
-<div class="panel">
-<h3>Mi rutina</h3>
+<div class="panel routine-card"><p class="panel-eyebrow">PLAN PERSONALIZADO</p><h3>Mi rutina de hoy</h3>
 <?php if(!$logueado): ?>
 <p class="meta">Inicia sesión para consultar la rutina asignada a tu cuenta.</p>
 <?php elseif(!$rutina && !$programa): ?>
 <p class="meta">Aún no tienes una rutina asignada. El entrenador puede registrarla en Seguimiento o Rutinas por nivel.</p>
 <?php elseif(!$rutina && $programa): ?>
 <p class="meta">Nivel: <?= $esc(ucfirst($programa['nivel'])) ?> · Tipo: <?= $esc(ucfirst($programa['tipo'])) ?></p>
-<p><?= $esc(RutinaRecomendada::propuesta($programa['nivel'],$programa['tipo'],(int)date('N'))) ?></p>
+<div class="routine-content"><?= $esc(RutinaRecomendada::propuesta($programa['nivel'],$programa['tipo'],(int)date('N'))) ?></div>
 <p class="small">Próxima revisión: <?= $esc($programa['fecha_revision']) ?>. Consulta con el entrenador antes de aumentar la intensidad.</p>
 <?php else:
 $dia = (int)date('N');
 $campo = $dia <= 6 ? 'dia'.$dia : null;
 ?>
 <p class="meta">Rutina de hoy · <?= $esc(date('d/m/Y')) ?></p>
-<p><?= nl2br($esc($campo ? ($rutina[$campo] ?? 'Día de descanso') : 'Día de descanso')) ?></p>
+<div class="routine-content"><?= nl2br($esc($campo ? ($rutina[$campo] ?? 'Día de descanso') : 'Día de descanso')) ?></div>
 <p class="small"><?= $esc($rutina['observaciones'] ?? '') ?></p>
 <?php endif; ?>
 </div>
@@ -172,35 +195,42 @@ $campo = $dia <= 6 ? 'dia'.$dia : null;
 </section>
 
 <section id="productos">
-<h2>Productos del gimnasio</h2>
-<div class="grid">
+<div class="section-heading"><div><span class="kicker">EQUÍPATE PARA ENTRENAR</span><h2>Productos del gimnasio</h2><p>Artículos reales del inventario, con precios y disponibilidad.</p></div></div>
+<?php $categoriasProducto = array_values(array_unique(array_map(static fn($p) => (string)$p['categoria'], $productos))); sort($categoriasProducto, SORT_NATURAL | SORT_FLAG_CASE); ?>
+<div class="shop-toolbar" role="search" aria-label="Buscar productos">
+<div class="search-field"><input type="search" id="buscar-producto" placeholder="Buscar producto por nombre..." aria-label="Buscar producto"></div>
+<select id="categoria-producto" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option><?php foreach($categoriasProducto as $cat): ?><option value="<?= $esc($cat) ?>"><?= $esc($cat) ?></option><?php endforeach; ?></select>
+<span class="stock-count" id="resultados-productos" aria-live="polite"><?= count($productos) ?> productos</span>
+</div>
+<div class="grid product-grid" id="product-grid">
 <?php foreach($productos as $p):
 $imagen = (string)($p['foto'] ?? '');
 $valida = $imagen!=='' && basename($imagen)===$imagen &&
   is_file(__DIR__.'/../../../public/img/productos/'.$imagen);
 ?>
-<div class="panel product">
+<article class="panel product" data-name="<?= $esc($p['nombre']) ?>" data-category="<?= $esc($p['categoria']) ?>">
+<div class="product-image"><span class="product-badge <?= (int)$p['stock'] > 0 ? '' : 'out' ?>"><?= (int)$p['stock'] > 0 ? 'Disponible' : 'Agotado' ?></span>
 <?php if($valida): ?>
 <img alt="<?= $esc($p['nombre']) ?>" src="<?= $esc($base.'/img/productos/'.rawurlencode($imagen)) ?>" loading="lazy">
-<?php else: ?><div class="placeholder" role="img" aria-label="Producto sin fotografía">▣</div><?php endif; ?>
+<?php else: ?><div class="placeholder" role="img" aria-label="Producto sin fotografía">MG</div><?php endif; ?>
+</div>
 <div class="inside">
+<p class="product-category"><?= $esc($p['categoria']) ?></p>
 <h3><?= $esc($p['nombre']) ?></h3>
-<p class="small"><?= $esc($p['categoria']) ?> · Stock: <?= (int)$p['stock'] ?></p>
-<p class="price">S/ <?= number_format((float)$p['precio_venta'],2) ?></p>
-</div></div>
+<div class="product-footer"><div><span class="small">Precio en gimnasio</span><div class="price">S/ <?= number_format((float)$p['precio_venta'],2) ?></div></div><span class="small"><?= (int)$p['stock'] ?> disponibles</span></div>
+</div></article>
 <?php endforeach; ?>
 <?php if(!$productos): ?><p class="meta">No hay productos activos publicados.</p><?php endif; ?>
 </div>
+<p id="products-empty" hidden>No encontramos productos con esos filtros. Prueba otra búsqueda.</p>
 </section>
 
-<section id="reservas">
-<h2>Reservar una sesión</h2>
+<section id="reservas"><div class="section-heading"><div><span class="kicker">TU PRÓXIMO PASO</span><h2>Reserva tu entrenamiento</h2><p>Elige fecha, hora y tipo de sesión. Revisa la confirmación desde tu cuenta.</p></div></div>
 <?php if(!$logueado): ?>
-<div class="panel"><p>Ingresa a tu cuenta para registrar y consultar tus sesiones.</p>
+<div class="panel empty-state"><h3>Gestiona tus sesiones desde tu cuenta</h3><p>Ingresa para solicitar y consultar tus sesiones.</p>
 <a class="btn" href="<?= $esc($base) ?>/portal/login">Ingresar a mi cuenta</a></div>
 <?php else: ?>
-<div class="panel" style="max-width:700px">
-<form action="<?= $esc($base) ?>/portal/reservar" method="post">
+<div class="booking-layout"><div class="panel booking-form"><h3>Solicita una sesión</h3><p class="small">Elige el horario que mejor se adapte a tu entrenamiento.</p><form action="<?= $esc($base) ?>/portal/reservar" method="post">
 <input type="hidden" name="csrf" value="<?= $esc($_SESSION['csrf_portal']) ?>">
 <div class="grid">
 <div><label for="fecha">Fecha</label><input id="fecha" type="date" name="fecha" min="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d') ?>" required></div>
@@ -210,16 +240,15 @@ $valida = $imagen!=='' && basename($imagen)===$imagen &&
 <select id="tipo" name="tipo"><option value="sesion">Entrenamiento</option><option value="clase">Clase</option><option value="evaluacion">Evaluación</option></select>
 <div class="actions"><button class="btn" type="submit">Solicitar reserva</button></div>
 </form>
-<p class="small">La reserva se registra como pendiente de confirmación; el administrador verá el mismo registro.</p>
+<div class="booking-info"><div class="booking-step"><b>1</b><span>Selecciona fecha y hora.</span></div><div class="booking-step"><b>2</b><span>Envía tu solicitud.</span></div><div class="booking-step"><b>3</b><span>Revisa la confirmación en Mis reservas.</span></div></div>
 </div>
-<div class="panel" style="margin-top:18px">
-<h3>Mis reservas</h3>
+<div class="panel bookings-panel"><h3>Mis reservas</h3><p class="small">Consulta o cancela tus reservas activas.</p>
 <div class="tableWrap"><table>
 <thead><tr><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
 <?php foreach($misReservas as $r): ?>
 <tr>
 <td><?= $esc($r['fecha']) ?></td><td><?= $esc(substr($r['hora'],0,5)) ?></td>
-<td><?= $esc($r['tipo']) ?></td><td><span class="badge"><?= $esc($r['estado']) ?></span></td>
+<td><?= $esc($r['tipo']) ?></td><td><span class="badge <?= $esc($r['estado']) ?>"><?= $esc(ucfirst($r['estado'])) ?></span></td>
 <td>
 <?php if(in_array($r['estado'],['pendiente','confirmada'],true) && $r['fecha']>=date('Y-m-d')): ?>
 <form method="post" action="<?= $esc($base) ?>/portal/cancelar">
@@ -230,11 +259,37 @@ $valida = $imagen!=='' && basename($imagen)===$imagen &&
 </td></tr>
 <?php endforeach; ?>
 <?php if(!$misReservas): ?><tr><td colspan="5">Todavía no tienes reservas.</td></tr><?php endif; ?>
-</tbody></table></div></div>
+</tbody></table></div></div></div>
 <?php endif; ?>
 </section>
 <?php endif; ?>
 </div></main>
-<footer>Mallqui Gym · Información vinculada a la base de datos del gimnasio</footer>
+<footer><div class="wrap"><strong>MALLQUI GYM</strong><span>Entrena con propósito. Cada paso cuenta.</span><span>© <?= date('Y') ?> Mallqui Gym</span></div></footer>
+<script>
+(function(){
+  const input=document.getElementById('buscar-producto'),category=document.getElementById('categoria-producto');
+  const counter=document.getElementById('resultados-productos'),empty=document.getElementById('products-empty');
+  const cards=Array.from(document.querySelectorAll('#product-grid .product'));
+  if(input&&category){
+    const normalizar=text=>String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();
+    const filtrar=()=>{
+      const texto=normalizar(input.value),cat=normalizar(category.value);
+      let visibles=0;
+      for(const card of cards){
+        const match=normalizar(card.dataset.name).includes(texto)&&(!cat||normalizar(card.dataset.category)===cat);
+        card.hidden=!match;card.style.display=match?'':'none';if(match)visibles++;
+      }
+      if(counter)counter.textContent=visibles+' '+(visibles===1?'producto':'productos');
+      if(empty)empty.hidden=visibles!==0||cards.length===0;
+    };
+    input.addEventListener('input',filtrar);category.addEventListener('change',filtrar);
+  }
+  document.querySelectorAll('form[action$="/portal/cancelar"]').forEach(form=>{
+    form.addEventListener('submit',event=>{
+      if(!window.confirm('¿Quieres cancelar esta reserva?'))event.preventDefault();
+    });
+  });
+})();
+</script>
 </body>
 </html>
