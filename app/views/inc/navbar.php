@@ -55,7 +55,7 @@ $is_active = function($path) use ($current_uri) {
   }
 </style>
 
-<div class="d-flex" id="wrapper">
+<div class="d-flex" id="wrapper" data-panel-role="<?= htmlspecialchars((string) $_rolActual, ENT_QUOTES, 'UTF-8') ?>">
     <!-- Sidebar -->
     <div class="bg-white shadow-sm" id="sidebar-wrapper">
         <!-- Sidebar Brand / Logo -->
