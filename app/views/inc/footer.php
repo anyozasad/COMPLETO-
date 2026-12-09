@@ -19,31 +19,37 @@
 
 <script>
     $(document).ready(function() {
-        // Lógica del menú lateral
-        function checkMobileMenu() {
-            if ($(window).width() <= 768) {
-                if(!$("#wrapper").hasClass("toggled_by_user")) {
-                    $("#wrapper").addClass("toggled");
-                }
-            } else {
-                $("#wrapper").removeClass("toggled");
-            }
-        }
-        
-        // Ejecutar en inicio
-        checkMobileMenu();
-        
-        // Al darle clic al botón de menú
-        $("#menu-toggle").click(function(e) {
+        // Menú móvil: inicia cerrado y solo se abre cuando se solicita.
+        const $wrapper = $("#wrapper");
+        const setMenu = (open) => {
+            $wrapper.toggleClass("toggled", open && window.innerWidth <= 768);
+            $("#menu-toggle").attr("aria-expanded", open ? "true" : "false");
+        };
+        setMenu(false);
+        $("#menu-toggle").attr({"aria-label": "Abrir menú de navegación", "aria-controls": "sidebar-wrapper"});
+        $("#close-menu-btn").attr({"aria-label": "Cerrar menú de navegación"});
+        $("#menu-toggle").on("click", function(e) {
             e.preventDefault();
-            $("#wrapper").toggleClass("toggled");
-            $("#wrapper").addClass("toggled_by_user");
+            setMenu(!$wrapper.hasClass("toggled"));
         });
-
-        // Al darle clic al botón "x" dentro del menú en móvil
-        $("#close-menu-btn").click(function(e) {
+        $("#close-menu-btn").on("click", function(e) {
             e.preventDefault();
-            $("#wrapper").addClass("toggled");
+            setMenu(false);
+        });
+        $("#sidebar-wrapper").on("click", "a", function() {
+            if (window.innerWidth <= 768) setMenu(false);
+        });
+        $(document).on("keydown", function(e) {
+            if (e.key === "Escape") setMenu(false);
+        });
+        $(window).on("resize", function() {
+            if (window.innerWidth > 768) setMenu(false);
+        });
+        $(document).on("click", function(e) {
+            if (window.innerWidth <= 768 && $wrapper.hasClass("toggled") &&
+                !$(e.target).closest("#sidebar-wrapper, #menu-toggle").length) {
+                setMenu(false);
+            }
         });
 
         // 1. Inicializar DataTables (skip tables with data-no-datatable)
