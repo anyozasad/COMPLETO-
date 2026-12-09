@@ -186,3 +186,46 @@ html{scroll-padding-top:145px}
 .portal-site .auth-form-area .actions .btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.portal-site *{transition:none!important;animation:none!important}}
+
+
+/* Portal de usuarios: componentes adaptables a celulares sin modificar funciones. */
+.portal-site{max-width:100%;overflow-x:clip}
+.portal-site .wrap,.portal-site main,.portal-site section,.portal-site .panel{min-width:0;max-width:100%}
+.portal-site img,.portal-site video{max-width:100%}
+.portal-site input,.portal-site select,.portal-site textarea{min-width:0;max-width:100%;font-size:16px}
+.portal-site .btn{border-radius:4px;box-shadow:none}
+.portal-site .panel,.portal-site .hero,.portal-site .auth-shell{border-radius:6px}
+.portal-site .shop-toolbar,.portal-site .section-heading,.portal-site .actions{min-width:0}
+@media(max-width:768px){
+ .portal-site .wrap{padding-inline:16px}
+ .portal-site .top .nav{height:auto;min-height:64px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-block:10px}
+ .portal-site .logo{min-width:0;font-size:1rem}
+ .portal-site .logo img{width:40px;height:40px;flex-shrink:0}
+ .portal-site .links{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;width:100%;min-width:0}
+ .portal-site .links>a,.portal-site .links form{min-width:0}
+ .portal-site .links>a:not(.btn){padding:8px 10px;font-size:.84rem}
+ .portal-site main{padding-top:16px}
+ .portal-site .hero{grid-template-columns:1fr;padding:24px 18px;min-height:0}
+ .portal-site .hero h1{font-size:clamp(1.55rem,6vw,2.2rem);overflow-wrap:anywhere}
+ .portal-site .hero .actions{display:flex;flex-wrap:wrap;gap:10px}
+ .portal-site .grid,.portal-site .product-grid,.portal-site .metric-grid,.portal-site .feature-grid,.portal-site .booking-layout{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+ .portal-site .shop-toolbar{display:flex;flex-wrap:wrap}
+ .portal-site .shop-toolbar .search-field{min-width:0;width:100%}
+ .portal-site .auth-shell{grid-template-columns:1fr}
+ .portal-site .panel,.portal-site form.form{padding:16px}
+ .portal-site table{display:block;overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+}
+@media(max-width:480px){
+ .portal-site .wrap{padding-inline:12px}
+ .portal-site .nav{gap:8px}
+ .portal-site .links{gap:4px}
+ .portal-site .links .btn{padding:9px 11px;min-height:40px}
+ .portal-site .hero{padding:20px 15px}
+ .portal-site .hero .actions{flex-direction:column;align-items:stretch}
+ .portal-site .hero .actions .btn{width:100%}
+ .portal-site .grid,.portal-site .product-grid,.portal-site .metric-grid{grid-template-columns:minmax(0,1fr)}
+ .portal-site .section-heading{flex-direction:column;align-items:flex-start}
+ .portal-site .shop-toolbar select{width:100%}
+ .portal-site .product-image{max-width:100%}
+ .portal-site .auth-form-area{padding:20px 15px}
+}
