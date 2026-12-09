@@ -523,3 +523,53 @@ body {
  #wrapper *,#wrapper *::before,#wrapper *::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 /* ===== FIN actualización visual Mallqui Gym ===== */
+
+
+/* Mallqui Gym: ajustes móviles para administrador y entrenador (dic 2026). */
+html,body{max-width:100%;overflow-x:clip}
+#wrapper,#page-content-wrapper{min-width:0;max-width:100%}
+#wrapper #page-content-wrapper .container-fluid{min-width:0}
+#wrapper .row>*{min-width:0}
+#wrapper img,#wrapper video,#wrapper canvas{max-width:100%}
+#wrapper .card,#wrapper .module-container,#wrapper .table-responsive{min-width:0;max-width:100%}
+#wrapper .table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#wrapper table{max-width:none}
+#wrapper .form-control,#wrapper .form-select,#wrapper input,#wrapper select,#wrapper textarea{max-width:100%}
+#wrapper .dataTables_wrapper{width:100%;max-width:100%}
+#wrapper .dataTables_wrapper .row{margin-inline:0}
+#wrapper .dataTables_wrapper .dataTables_filter input{max-width:100%}
+#wrapper .btn{border-radius:4px!important;box-shadow:none}
+#wrapper .card{border-radius:6px!important}
+@media(max-width:768px){
+ #wrapper{display:block!important}
+ #wrapper #sidebar-wrapper{width:min(280px,85vw)!important;max-width:85vw;position:fixed!important;top:0;bottom:0;left:0;margin-left:0!important;transform:translateX(-105%);transition:transform .22s ease;z-index:1050;height:100dvh!important;overflow-y:auto;overscroll-behavior:contain}
+ #wrapper.toggled #sidebar-wrapper{transform:translateX(0)}
+ #wrapper:not(.toggled)::after{display:none}
+ #wrapper.toggled::after{position:fixed;inset:0;z-index:1040;background:rgba(0,0,0,.65)}
+ #wrapper #page-content-wrapper{width:100%!important;margin-left:0!important;min-width:0!important}
+ #wrapper #page-content-wrapper>.container-fluid{padding:14px!important}
+ #wrapper .navbar{min-width:0;gap:8px}
+ #wrapper .navbar .fw-bold{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ #wrapper .row{--bs-gutter-x:1rem}
+ #wrapper .card-body{padding:16px}
+ #wrapper .card-header{padding:14px 16px!important}
+ #wrapper .table-responsive{border-radius:4px}
+ #wrapper .dataTables_wrapper .dataTables_filter,#wrapper .dataTables_wrapper .dataTables_length{text-align:left;float:none}
+ #wrapper .dataTables_wrapper .dataTables_filter input{display:block;margin:6px 0 10px;width:100%;min-width:0}
+ #wrapper .dataTables_wrapper .dataTables_paginate{float:none;text-align:center;overflow-x:auto}
+ #wrapper .dataTables_wrapper .dataTables_info{float:none;text-align:center}
+ #wrapper .modal-dialog{margin:12px}
+ #wrapper .modal-content{max-width:100%;border-radius:5px}
+ #wrapper .btn,#wrapper button,#wrapper input,#wrapper select{min-height:40px}
+ #wrapper .kpi-card{height:auto;min-height:110px}
+}
+@media(max-width:420px){
+ #wrapper #page-content-wrapper>.container-fluid{padding:10px!important}
+ #wrapper .card-body{padding:12px}
+ #wrapper .row{--bs-gutter-x:.65rem}
+ #wrapper h1{font-size:1.5rem}
+ #wrapper h2{font-size:1.3rem}
+ #wrapper h3{font-size:1.16rem}
+ #wrapper .btn-group{max-width:100%;flex-wrap:wrap}
+ #wrapper .dataTables_wrapper .dataTables_length select{width:auto;display:inline-block}
+}
